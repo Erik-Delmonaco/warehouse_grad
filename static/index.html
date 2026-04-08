@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Warehouse Admin</title>
+	<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+	<div class="app-shell">
+		<aside class="sidebar">
+			<div class="brand-block">
+				<p class="eyebrow">Sports Warehouse</p>
+				<h1>Inventory Admin</h1>
+				<p class="brand-copy">Live stock visibility for core sporting goods.</p>
+			</div>
+
+			<div class="sidebar-panel">
+				<p class="panel-label">System</p>
+				<div class="status-row">
+					<span class="status-dot"></span>
+					<span id="connection-status">Waiting for data</span>
+				</div>
+			</div>
+
+			<div class="sidebar-panel">
+				<p class="panel-label">Filters</p>
+				<label class="field-label" for="category-filter">Category</label>
+				<select id="category-filter"></select>
+
+				<label class="field-label" for="search-input">Search</label>
+				<input id="search-input" type="search" placeholder="Name or SKU">
+			</div>
+		</aside>
+
+		<main class="dashboard">
+			<header class="hero">
+				<div>
+					<p class="eyebrow">Inventory Overview</p>
+					<h2>Warehouse stock ledger</h2>
+				</div>
+				<div class="hero-meta">
+					<span class="hero-chip">SQLite</span>
+					<span class="hero-chip">SQLModel</span>
+					<span class="hero-chip">FastAPI</span>
+				</div>
+			</header>
+
+			<section class="metrics" aria-label="Inventory metrics">
+				<article class="metric-card">
+					<p class="metric-label">Products</p>
+					<p class="metric-value" id="metric-products">0</p>
+				</article>
+				<article class="metric-card">
+					<p class="metric-label">Units In Stock</p>
+					<p class="metric-value" id="metric-units">0</p>
+				</article>
+				<article class="metric-card">
+					<p class="metric-label">Inventory Value</p>
+					<p class="metric-value" id="metric-value">$0.00</p>
+				</article>
+				<article class="metric-card">
+					<p class="metric-label">Low Stock Items</p>
+					<p class="metric-value" id="metric-low-stock">0</p>
+				</article>
+			</section>
+
+			<section class="create-panel">
+				<div class="create-header" id="create-header" role="button" aria-expanded="false" aria-controls="create-form" tabindex="0">
+					<div>
+						<p class="panel-title">Add Inventory Item</p>
+						<p class="panel-subtitle">Create a new product record</p>
+					</div>
+					<span class="create-chevron" aria-hidden="true">&#x25BC;</span>
+				</div>
+
+				<form id="create-form" class="create-form" novalidate hidden>
+					<div class="form-grid">
+						<div class="form-field">
+							<label class="form-label" for="field-name">Name <span class="required">*</span></label>
+							<input id="field-name" name="name" type="text" placeholder="e.g. Basketball" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="field-category">Category <span class="required">*</span></label>
+							<input id="field-category" name="category" type="text" placeholder="e.g. Basketball" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="field-sku">SKU <span class="required">*</span></label>
+							<input id="field-sku" name="sku" type="text" placeholder="e.g. BB-003" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="field-price">Price ($) <span class="required">*</span></label>
+							<input id="field-price" name="price" type="number" placeholder="0.00" min="0" step="0.01" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="field-quantity">Quantity</label>
+							<input id="field-quantity" name="quantity" type="number" placeholder="0" min="0" step="1" value="0">
+						</div>
+						<div class="form-field form-field--wide">
+							<label class="form-label" for="field-description">Description</label>
+							<input id="field-description" name="description" type="text" placeholder="Optional product description">
+						</div>
+					</div>
+
+					<div class="form-footer">
+						<p id="create-error" class="form-error" hidden></p>
+						<button class="form-submit" type="submit">Add Item</button>
+					</div>
+				</form>
+			</section>
+
+			<section id="update-panel" class="update-panel" hidden>
+				<div class="update-header">
+					<div>
+						<p class="panel-title">Modify Inventory Item</p>
+						<p id="update-subtitle" class="panel-subtitle">Editing item</p>
+					</div>
+					<button id="update-cancel-top" class="update-close" type="button" aria-label="Close modify panel">Close</button>
+				</div>
+
+				<form id="update-form" class="update-form" novalidate>
+					<div class="form-grid">
+						<div class="form-field">
+							<label class="form-label" for="update-name">Name <span class="required">*</span></label>
+							<input id="update-name" name="name" type="text" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="update-category">Category <span class="required">*</span></label>
+							<input id="update-category" name="category" type="text" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="update-sku">SKU <span class="required">*</span></label>
+							<input id="update-sku" name="sku" type="text" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="update-price">Price ($) <span class="required">*</span></label>
+							<input id="update-price" name="price" type="number" min="0" step="0.01" required>
+						</div>
+						<div class="form-field">
+							<label class="form-label" for="update-quantity">Quantity</label>
+							<input id="update-quantity" name="quantity" type="number" min="0" step="1" required>
+						</div>
+						<div class="form-field form-field--wide">
+							<label class="form-label" for="update-description">Description</label>
+							<input id="update-description" name="description" type="text" placeholder="Optional product description">
+						</div>
+					</div>
+
+					<div class="form-footer">
+						<p id="update-error" class="form-error" hidden></p>
+						<button id="update-cancel" class="form-secondary" type="button">Cancel</button>
+						<button id="update-submit" class="form-submit" type="submit">Save Changes</button>
+					</div>
+				</form>
+			</section>
+
+			<section class="table-panel">
+				<div class="table-toolbar">
+					<div>
+						<p class="panel-title">Inventory Table</p>
+						<p class="panel-subtitle">Current stock levels and pricing</p>
+					</div>
+					<p id="results-count" class="results-count">0 rows</p>
+				</div>
+
+				<div id="table-status" class="table-status">Loading inventory...</div>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Product</th>
+								<th>Category</th>
+								<th>SKU</th>
+								<th>Price</th>
+								<th>Quantity</th>
+								<th>Stock Status</th>
+								<th>Actions</th>
+							</tr>
+						</thead>
+						<tbody id="inventory-body"></tbody>
+					</table>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<script src="/script.js" defer></script>
+</body>
+</html>
